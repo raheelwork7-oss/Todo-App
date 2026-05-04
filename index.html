@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Water Reminder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- Auth Verification/Login Page Overlay -->
+    <div class="modal-overlay active" id="authOverlay" style="background: var(--bg-dark); z-index: 9999; backdrop-filter: none;">
+        <div class="glass-modal" style="width: 100%; max-width: 400px;">
+            <div class="modal-icon drop-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 21.5C16.1421 21.5 19.5 18.1421 19.5 14C19.5 10.3333 15.3333 4.5 12 2.5C8.66667 4.5 4.5 10.3333 4.5 14C4.5 18.1421 7.85786 21.5 12 21.5Z" fill="currentColor"/>
+                </svg>
+            </div>
+            <h2 id="authTitle" style="font-size: 24px; font-weight: 800; background: linear-gradient(135deg, #FFFFFF, #B0D7FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Welcome Back</h2>
+            <p id="authSubtitle" style="margin-bottom: 24px;">Sign in to track your hydration.</p>
+            
+            <div id="authError" style="color: var(--warning-color); font-size: 14px; margin-bottom: 16px; display: none; font-weight: 600;"></div>
+
+            <form id="authForm" style="display: flex; flex-direction: column; gap: 16px;">
+                <input type="email" id="emailInput" placeholder="Email Address" required style="padding: 14px 16px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: inherit; font-size: 16px; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='var(--glass-border)'">
+                <input type="password" id="passwordInput" placeholder="Password" required style="padding: 14px 16px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: inherit; font-size: 16px; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='var(--glass-border)'">
+                <button type="submit" id="authSubmitBtn" class="primary-btn" style="margin-top: 8px;">Sign In</button>
+            </form>
+            
+            <p style="margin-top: 24px; font-size: 14px; color: var(--text-muted);">
+                <span id="authToggleText">Don't have an account?</span> 
+                <button id="authToggleBtn" class="ghost-btn" style="padding: 0; color: var(--accent-color); text-decoration: underline; font-weight: 600; display: inline;">Sign Up</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Application Card -->
+    <main class="glass-card" id="mainApp" style="opacity: 0; pointer-events: none; transition: opacity 0.5s ease;">
+        <header>
+            <h1>AquaFlow</h1>
+            <p>Your daily 5L hydration goal</p>
+        </header>
+
+        <!-- Progress Visualization (SVG Circle) -->
+        <div class="progress-container">
+            <svg class="progress-ring" width="200" height="200">
+                <circle class="progress-ring__bg" stroke-width="12" fill="transparent" r="88" cx="100" cy="100" />
+                <circle class="progress-ring__circle" stroke-width="14" fill="transparent" r="88" cx="100" cy="100" />
+            </svg>
+            <div class="progress-text">
+                <span id="currentVolume">0</span><span class="unit">ml</span>
+                <div class="target-volume">/ 5000ml</div>
+            </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-section">
+            <p class="timer-label">Next Reminder In:</p>
+            <div class="timer-display" id="timerDisplay">01:00:00</div>
+        </div>
+
+        <button id="drinkEarlyBtn" class="primary-btn">Drink Now (500ml)</button>
+        <button id="resetDailyBtn" class="ghost-btn">Reset Goal</button>
+        <button id="logoutBtn" class="ghost-btn" style="color: var(--warning-color); margin-top: 8px;">Log Out</button>
+    </main>
+
+    <!-- Reminder Modal -->
+    <div class="modal-overlay" id="reminderModal">
+        <div class="glass-modal pulse-animation">
+            <div class="modal-icon drop-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 21.5C16.1421 21.5 19.5 18.1421 19.5 14C19.5 10.3333 15.3333 4.5 12 2.5C8.66667 4.5 4.5 10.3333 4.5 14C4.5 18.1421 7.85786 21.5 12 21.5Z" fill="currentColor"/>
+                </svg>
+            </div>
+            <h2>Time to Hydrate!</h2>
+            <p>Go drink water now. You're doing great!</p>
+            <button id="taskCompletedBtn" class="primary-btn complete-btn">Task Completed</button>
+        </div>
+    </div>
+    
+    <!-- Audio permission banner, initially hidden -->
+    <div id="audioPermissionBanner" class="permission-banner">
+        <span>Click anywhere to enable background alarms</span>
+        <button id="dismissBannerBtn">Dismiss</button>
+    </div>
+
+    <!-- Celebration Modal -->
+    <div class="modal-overlay" id="celebrationModal">
+        <div class="glass-modal">
+            <h2>🎉 Goal Achieved! 🎉</h2>
+            <p>You drank 5 Liters of water today! Keep up the great pattern.</p>
+            <button id="closeCelebrationBtn" class="primary-btn">Awesome</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script src="firebase.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
